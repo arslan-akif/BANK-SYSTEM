@@ -72,6 +72,12 @@ transactions.
 | Email     | Django email (console backend in dev)   |
 | PDF       | `reportlab` (recovery-code export)      |
 
+
+<img width="1154" height="516" alt="Screenshot_27-7-2026_2022_127 0 0 1" src="https://github.com/user-attachments/assets/268142b3-c33c-46dd-b523-a53fcd277106" />
+
+<img width="1154" height="509" alt="Screenshot_27-7-2026_2411_127 0 0 1" src="https://github.com/user-attachments/assets/70834861-2b68-4a9a-8028-c1f62ec432eb" />
+
+
 ## Getting started
 
 From the project root:
