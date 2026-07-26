@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Users &middot; Zaiham Bank{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Users</h1>
+
+<div class="card zb-card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table zb-table align-middle mb-0">
+                <thead>
+                    <tr><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Accounts</th><th>Joined</th></tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td>{{ u.get_full_name|default:"—" }}</td>
+                        <td>{{ u.username }}</td>
+                        <td>{{ u.email }}</td>
+                        <td>
+                            {% if u.is_bank_admin %}
+                                <span class="badge bg-dark">Admin</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Customer</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ u.accounts.count }}</td>
+                        <td class="text-muted">{{ u.date_joined|date:"M d, Y" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center text-muted py-4">No users.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

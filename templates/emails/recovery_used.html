@@ -1,0 +1,11 @@
+{% extends "emails/base_email.html" %}
+{% block body %}
+<h2 style="margin-top:0; color:#0f766e;">A backup code was used to sign in</h2>
+<p>Hi {{ user.first_name|default:user.username }},</p>
+<p>One of your two-factor <strong>backup recovery codes</strong> was just used to sign in to your Zaiham Bank account. That code can no longer be used again.</p>
+<p>You have <strong>{{ remaining }}</strong> backup code{{ remaining|pluralize }} remaining.</p>
+{% if remaining <= 3 %}
+<p style="color:#854d0e;">You're running low on backup codes. Sign in and generate a new set from your Security settings.</p>
+{% endif %}
+<p style="color:#64748b; font-size:13px;">If this wasn't you, change your password and regenerate your codes immediately.</p>
+{% endblock %}

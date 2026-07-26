@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Transaction history &middot; Zaiham Bank{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Transaction history</h1>
+    {% if account %}<code class="text-muted">{{ account.account_number }}</code>{% endif %}
+</div>
+
+<div class="card zb-card shadow-sm">
+    <div class="card-body p-0">
+        {% if transactions %}
+        <div class="table-responsive">
+            <table class="table zb-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Details</th>
+                        <th>Date &amp; time</th>
+                        <th class="text-end">Amount</th>
+                        <th class="text-center">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tx in transactions %}
+                    {% if tx.receiver_id == account.id %}
+                    <tr>
+                        <td><span class="badge zb-type-in"><i class="bi bi-arrow-down-left me-1"></i>In</span></td>
+                        <td>
+                            {% if tx.transaction_type == 'transfer' %}
+                                Transfer from {{ tx.sender.account_number|default:"—" }}
+                            {% else %}{{ tx.get_transaction_type_display }}{% endif %}
+                        </td>
+                        <td class="text-muted">{{ tx.created_at|date:"M d, Y · H:i" }}</td>
+                        <td class="text-end fw-bold text-success">+${{ tx.amount|floatformat:2 }}</td>
+                        <td class="text-center"><span class="badge zb-badge-{{ tx.status }}">{{ tx.get_status_display }}</span></td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td><span class="badge zb-type-out"><i class="bi bi-arrow-up-right me-1"></i>Out</span></td>
+                        <td>
+                            {% if tx.transaction_type == 'transfer' %}
+                                Transfer to {{ tx.receiver.account_number|default:"—" }}
+                            {% else %}{{ tx.get_transaction_type_display }}{% endif %}
+                        </td>
+                        <td class="text-muted">{{ tx.created_at|date:"M d, Y · H:i" }}</td>
+                        <td class="text-end fw-bold text-danger">-${{ tx.amount|floatformat:2 }}</td>
+                        <td class="text-center"><span class="badge zb-badge-{{ tx.status }}">{{ tx.get_status_display }}</span></td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p class="text-muted text-center py-5 mb-0">No transactions yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

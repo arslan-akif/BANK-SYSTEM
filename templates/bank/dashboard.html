@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Dashboard &middot; Zaiham Bank{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-0">Hi, {{ user.first_name|default:user.username }}</h1>
+        <p class="text-muted mb-0">Here's your account overview.</p>
+    </div>
+</div>
+
+{% if account %}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card zb-balance-card text-white shadow-sm h-100">
+            <div class="card-body p-4 d-flex flex-column justify-content-between">
+                <div class="d-flex justify-content-between align-items-start">
+                    <span class="text-uppercase small opacity-75">Available balance</span>
+                    <span class="badge zb-status-{{ account.status }}">{{ account.get_status_display }}</span>
+                </div>
+                <div class="my-3">
+                    <div class="display-5 fw-bold">${{ account.balance|floatformat:2 }}</div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="opacity-75"><i class="bi bi-credit-card-2-front me-1"></i>{{ account.account_number }}</span>
+                    <i class="bi bi-bank2 fs-4 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card zb-card shadow-sm h-100">
+            <div class="card-body p-4">
+                <h2 class="h6 text-uppercase text-muted mb-3">Quick actions</h2>
+                <div class="row g-3">
+                    <div class="col-6 col-md-4">
+                        <a href="{% url 'deposit' %}" class="zb-action">
+                            <i class="bi bi-plus-circle"></i><span>Deposit</span>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <a href="{% url 'withdraw' %}" class="zb-action">
+                            <i class="bi bi-dash-circle"></i><span>Withdraw</span>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <a href="{% url 'transfer' %}" class="zb-action">
+                            <i class="bi bi-arrow-left-right"></i><span>Transfer</span>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <a href="{% url 'history' %}" class="zb-action">
+                            <i class="bi bi-clock-history"></i><span>History</span>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <a href="{% url 'loans' %}" class="zb-action">
+                            <i class="bi bi-cash-stack"></i><span>Loans</span>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <a href="{% url 'account_detail' %}" class="zb-action">
+                            <i class="bi bi-info-circle"></i><span>Account</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card zb-card shadow-sm mt-4">
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h6 text-uppercase text-muted mb-0">Recent activity</h2>
+            <a href="{% url 'history' %}" class="small">View all</a>
+        </div>
+        {% if recent_transactions %}
+            <div class="list-group list-group-flush">
+                {% for tx in recent_transactions %}
+                    {% include "bank/_transaction_row.html" with tx=tx account=account %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-muted text-center py-4 mb-0">No transactions yet. Make your first deposit!</p>
+        {% endif %}
+    </div>
+</div>
+{% else %}
+    <div class="alert alert-warning">You don't have a bank account yet. Please contact support.</div>
+{% endif %}
+{% endblock %}

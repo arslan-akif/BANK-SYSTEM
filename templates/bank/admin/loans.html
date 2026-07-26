@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Loans &middot; Zaiham Bank{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Loan management</h1>
+
+<div class="card zb-card shadow-sm mb-4">
+    <div class="card-body p-4">
+        <h2 class="h6 text-uppercase text-muted mb-3">Pending applications</h2>
+        {% if pending %}
+        <div class="table-responsive">
+            <table class="table zb-table align-middle mb-0">
+                <thead>
+                    <tr><th>#</th><th>Borrower</th><th class="text-end">Amount</th><th>Term</th><th>Purpose</th><th class="text-end">Decision</th></tr>
+                </thead>
+                <tbody>
+                    {% for loan in pending %}
+                    <tr>
+                        <td>{{ loan.id }}</td>
+                        <td>{{ loan.borrower.get_full_name|default:loan.borrower.username }}<br><small class="text-muted">{{ loan.account.account_number }}</small></td>
+                        <td class="text-end fw-semibold">${{ loan.principal|floatformat:2 }}</td>
+                        <td>{{ loan.term_months }} mo</td>
+                        <td class="text-muted">{{ loan.purpose|default:"—" }}</td>
+                        <td>
+                            <form action="{% url 'admin_loan_decide' loan.id %}" method="post" class="d-flex gap-2 justify-content-end align-items-center">
+                                {% csrf_token %}
+                                <div class="input-group input-group-sm" style="max-width:130px;">
+                                    {{ decision_form.annual_rate }}
+                                    <span class="input-group-text">%</span>
+                                </div>
+                                <button name="action" value="approve" class="btn btn-sm btn-success">Approve</button>
+                                <button name="action" value="reject" class="btn btn-sm btn-outline-danger"
+                                        onclick="return confirm('Reject this loan application?');">Reject</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p class="text-muted mb-0">No pending applications.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card zb-card shadow-sm">
+    <div class="card-body p-0">
+        <div class="p-4 pb-0"><h2 class="h6 text-uppercase text-muted mb-0">All decided loans</h2></div>
+        <div class="table-responsive">
+            <table class="table zb-table align-middle mb-0">
+                <thead>
+                    <tr><th>#</th><th>Borrower</th><th class="text-end">Amount</th><th>Rate</th><th class="text-end">Outstanding</th><th>Status</th><th>Decided</th></tr>
+                </thead>
+                <tbody>
+                    {% for loan in others %}
+                    <tr>
+                        <td>{{ loan.id }}</td>
+                        <td>{{ loan.borrower.get_full_name|default:loan.borrower.username }}</td>
+                        <td class="text-end fw-semibold">${{ loan.principal|floatformat:2 }}</td>
+                        <td>{% if loan.status == 'rejected' %}—{% else %}{{ loan.annual_rate|floatformat:2 }}%{% endif %}</td>
+                        <td class="text-end">{% if loan.status == 'active' %}${{ loan.outstanding|floatformat:2 }}{% else %}—{% endif %}</td>
+                        <td><span class="badge zb-loan-{{ loan.status }}">{{ loan.get_status_display }}</span></td>
+                        <td class="text-muted">{{ loan.decided_at|date:"M d, Y"|default:"—" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No decided loans yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

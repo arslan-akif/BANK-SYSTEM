@@ -1,0 +1,20 @@
+{% extends "emails/base_email.html" %}
+{% block body %}
+{% if approved %}
+<h2 style="margin-top:0; color:#0f766e;">Your loan was approved 🎉</h2>
+<p>Hi {{ loan.borrower.first_name|default:loan.borrower.username }},</p>
+<p>Good news — your loan application has been approved and the funds have been deposited into your account.</p>
+<table style="width:100%; border-collapse:collapse; margin:16px 0;">
+  <tr><td style="padding:8px 0; color:#64748b;">Amount disbursed</td><td style="padding:8px 0; text-align:right; font-weight:bold;">${{ loan.principal|floatformat:2 }}</td></tr>
+  <tr><td style="padding:8px 0; color:#64748b; border-top:1px solid #eef2f6;">Interest rate</td><td style="padding:8px 0; text-align:right; border-top:1px solid #eef2f6;">{{ loan.annual_rate|floatformat:2 }}% / yr</td></tr>
+  <tr><td style="padding:8px 0; color:#64748b; border-top:1px solid #eef2f6;">Term</td><td style="padding:8px 0; text-align:right; border-top:1px solid #eef2f6;">{{ loan.term_months }} months</td></tr>
+  <tr><td style="padding:8px 0; color:#64748b; border-top:1px solid #eef2f6;">Total repayable</td><td style="padding:8px 0; text-align:right; font-weight:bold; border-top:1px solid #eef2f6;">${{ loan.total_payable|floatformat:2 }}</td></tr>
+</table>
+<p>You can make repayments any time from your Loans page.</p>
+{% else %}
+<h2 style="margin-top:0; color:#0f766e;">Loan application update</h2>
+<p>Hi {{ loan.borrower.first_name|default:loan.borrower.username }},</p>
+<p>We're sorry to let you know that your application for a loan of <strong>${{ loan.principal|floatformat:2 }}</strong> was not approved at this time.</p>
+<p>You're welcome to apply again in the future.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "emails/base_email.html" %}
+{% block body %}
+{% if paid_off %}
+<h2 style="margin-top:0; color:#0f766e;">Your loan is fully paid off ✅</h2>
+<p>Hi {{ loan.borrower.first_name|default:loan.borrower.username }},</p>
+<p>Congratulations — your loan has been repaid in full. Thank you for banking with Zaiham Bank.</p>
+{% else %}
+<h2 style="margin-top:0; color:#0f766e;">Repayment received</h2>
+<p>Hi {{ loan.borrower.first_name|default:loan.borrower.username }},</p>
+<p>We've received your loan repayment.</p>
+{% endif %}
+<table style="width:100%; border-collapse:collapse; margin:16px 0;">
+  <tr><td style="padding:8px 0; color:#64748b;">Repayment amount</td><td style="padding:8px 0; text-align:right; font-weight:bold;">${{ amount|floatformat:2 }}</td></tr>
+  <tr><td style="padding:8px 0; color:#64748b; border-top:1px solid #eef2f6;">Total repaid</td><td style="padding:8px 0; text-align:right; border-top:1px solid #eef2f6;">${{ loan.amount_repaid|floatformat:2 }}</td></tr>
+  <tr><td style="padding:8px 0; color:#64748b; border-top:1px solid #eef2f6;">Outstanding balance</td><td style="padding:8px 0; text-align:right; font-weight:bold; border-top:1px solid #eef2f6;">${{ loan.outstanding|floatformat:2 }}</td></tr>
+</table>
+{% endblock %}

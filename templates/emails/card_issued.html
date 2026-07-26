@@ -1,0 +1,12 @@
+{% extends "emails/base_email.html" %}
+{% block body %}
+<h2 style="margin-top:0; color:#0f766e;">Your new card is ready 💳</h2>
+<p>Hi {{ card.account.user.first_name|default:card.account.user.username }},</p>
+<p>A new <strong>{{ card.get_card_type_display }} card</strong> has been issued for your account.</p>
+<table style="width:100%; border-collapse:collapse; margin:16px 0;">
+  <tr><td style="padding:8px 0; color:#64748b;">Card number</td><td style="padding:8px 0; text-align:right; font-weight:bold;">{{ card.masked_number }}</td></tr>
+  <tr><td style="padding:8px 0; color:#64748b; border-top:1px solid #eef2f6;">Expires</td><td style="padding:8px 0; text-align:right; border-top:1px solid #eef2f6;">{{ card.expiry_display }}</td></tr>
+</table>
+<p>You can view the full details and freeze the card any time from your Cards page.</p>
+<p style="color:#64748b; font-size:13px;">If you didn't request this card, please contact support.</p>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "emails/base_email.html" %}
+{% block body %}
+<h2 style="margin-top:0; color:#0f766e;">Transaction alert</h2>
+<p>{{ verb }} your account <strong>{{ account.account_number }}</strong>.</p>
+<table style="width:100%; border-collapse:collapse; margin:16px 0;">
+  <tr>
+    <td style="padding:10px 0; color:#64748b;">Type</td>
+    <td style="padding:10px 0; text-align:right; font-weight:bold; text-transform:capitalize;">{{ transaction.get_transaction_type_display }}</td>
+  </tr>
+  <tr>
+    <td style="padding:10px 0; color:#64748b; border-top:1px solid #eef2f6;">Amount</td>
+    <td style="padding:10px 0; text-align:right; font-weight:bold; border-top:1px solid #eef2f6; color:{% if direction == 'in' %}#16a34a{% else %}#dc2626{% endif %};">
+      {% if direction == 'in' %}+{% else %}-{% endif %}${{ transaction.amount|floatformat:2 }}
+    </td>
+  </tr>
+  <tr>
+    <td style="padding:10px 0; color:#64748b; border-top:1px solid #eef2f6;">New balance</td>
+    <td style="padding:10px 0; text-align:right; font-weight:bold; border-top:1px solid #eef2f6;">${{ account.balance|floatformat:2 }}</td>
+  </tr>
+  <tr>
+    <td style="padding:10px 0; color:#64748b; border-top:1px solid #eef2f6;">Date</td>
+    <td style="padding:10px 0; text-align:right; border-top:1px solid #eef2f6;">{{ transaction.created_at|date:"M d, Y · H:i" }}</td>
+  </tr>
+</table>
+<p style="color:#64748b; font-size:13px;">If you don't recognise this transaction, please contact support immediately.</p>
+{% endblock %}

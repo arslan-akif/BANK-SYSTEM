@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Loan #{{ loan.id }} &middot; Zaiham Bank{% endblock %}
+
+{% block content %}
+<a href="{% url 'loans' %}" class="text-decoration-none small d-inline-block mb-3">
+    <i class="bi bi-arrow-left me-1"></i>Back to loans
+</a>
+
+<div class="d-flex align-items-center gap-2 mb-4">
+    <h1 class="h3 mb-0">Loan #{{ loan.id }}</h1>
+    <span class="badge zb-loan-{{ loan.status }}">{{ loan.get_status_display }}</span>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card zb-card shadow-sm">
+            <div class="card-body p-4">
+                <dl class="row mb-0 zb-detail-list">
+                    <dt class="col-sm-5">Principal</dt><dd class="col-sm-7">${{ loan.principal|floatformat:2 }}</dd>
+                    <dt class="col-sm-5">Interest rate</dt><dd class="col-sm-7">{% if loan.status == 'pending' %}Pending{% else %}{{ loan.annual_rate|floatformat:2 }}% / yr{% endif %}</dd>
+                    <dt class="col-sm-5">Term</dt><dd class="col-sm-7">{{ loan.term_months }} months</dd>
+                    {% if loan.purpose %}<dt class="col-sm-5">Purpose</dt><dd class="col-sm-7">{{ loan.purpose }}</dd>{% endif %}
+                    {% if loan.status != 'pending' and loan.status != 'rejected' %}
+                    <dt class="col-sm-5">Total repayable</dt><dd class="col-sm-7">${{ loan.total_payable|floatformat:2 }}</dd>
+                    <dt class="col-sm-5">Repaid</dt><dd class="col-sm-7">${{ loan.amount_repaid|floatformat:2 }}</dd>
+                    <dt class="col-sm-5">Outstanding</dt><dd class="col-sm-7 fw-bold">${{ loan.outstanding|floatformat:2 }}</dd>
+                    <dt class="col-sm-5">Est. monthly</dt><dd class="col-sm-7">${{ loan.monthly_payment|floatformat:2 }}</dd>
+                    {% endif %}
+                    <dt class="col-sm-5">Applied</dt><dd class="col-sm-7">{{ loan.created_at|date:"M d, Y" }}</dd>
+                </dl>
+
+                {% if loan.status == 'active' or loan.status == 'paid' %}
+                <div class="mt-4">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span>Repayment progress</span><span>{{ loan.progress_pct|floatformat:0 }}%</span>
+                    </div>
+                    <div class="zb-bar-track">
+                        <div class="zb-bar-fill" style="width: {{ loan.progress_pct }}%; background:#16a34a;"></div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        {% if loan.status == 'active' %}
+        <div class="card zb-card shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-1">Make a repayment</h2>
+                <p class="text-muted small mb-3">Paid from account {{ loan.account.account_number }} (balance ${{ loan.account.balance|floatformat:2 }}).</p>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.amount.id_for_label }}">Amount</label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            {{ form.amount }}
+                        </div>
+                        {% for error in form.amount.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Repay</button>
+                </form>
+            </div>
+        </div>
+        {% elif loan.status == 'pending' %}
+        <div class="alert alert-info">Your application is under review. You'll be notified by email once a decision is made.</div>
+        {% elif loan.status == 'paid' %}
+        <div class="alert alert-success"><i class="bi bi-check-circle me-1"></i>This loan is fully paid off.</div>
+        {% else %}
+        <div class="alert alert-secondary">This application was not approved.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Reports &middot; Zaiham Bank{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">System reports</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card zb-card shadow-sm h-100"><div class="card-body">
+            <div class="text-muted small text-uppercase">Total on deposit</div>
+            <div class="h4 mb-0">${{ total_on_deposit|floatformat:2 }}</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card zb-card shadow-sm h-100"><div class="card-body">
+            <div class="text-muted small text-uppercase">Transaction volume</div>
+            <div class="h4 mb-0">${{ total_volume|floatformat:2 }}</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card zb-card shadow-sm h-100"><div class="card-body">
+            <div class="text-muted small text-uppercase">Transactions</div>
+            <div class="h4 mb-0">{{ total_count }}</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card zb-card shadow-sm h-100"><div class="card-body">
+            <div class="text-muted small text-uppercase">Frozen accounts</div>
+            <div class="h4 mb-0">{{ frozen_count }}</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card zb-card shadow-sm h-100"><div class="card-body">
+            <div class="text-muted small text-uppercase">Loans outstanding</div>
+            <div class="h4 mb-0">${{ loans_outstanding|floatformat:2 }}</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card zb-card shadow-sm h-100">
+            <div class="card-body p-4">
+                <h2 class="h6 text-uppercase text-muted mb-4">Volume by transaction type</h2>
+                {% for row in by_type %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="small fw-semibold">{{ row.label }} <span class="text-muted">({{ row.count }})</span></span>
+                        <span class="small">${{ row.total|floatformat:2 }}</span>
+                    </div>
+                    <div class="zb-bar-track">
+                        <div class="zb-bar-fill" style="width: {{ row.pct }}%;"></div>
+                    </div>
+                </div>
+                {% empty %}
+                    <p class="text-muted mb-0">No transactions yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card zb-card shadow-sm h-100">
+            <div class="card-body p-4">
+                <h2 class="h6 text-uppercase text-muted mb-3">Top accounts by balance</h2>
+                <div class="list-group list-group-flush">
+                    {% for account in top_accounts %}
+                    <div class="list-group-item d-flex justify-content-between px-0">
+                        <div>
+                            <div class="fw-semibold">{{ account.user.get_full_name|default:account.user.username }}</div>
+                            <small class="text-muted">{{ account.account_number }}</small>
+                        </div>
+                        <div class="fw-bold">${{ account.balance|floatformat:2 }}</div>
+                    </div>
+                    {% empty %}
+                        <p class="text-muted mb-0">No accounts yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

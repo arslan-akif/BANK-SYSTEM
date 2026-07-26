@@ -1,0 +1,43 @@
+{% comment %}
+Renders one transaction row relative to `account`.
+Money is "in" when this account is the receiver, "out" when it's the sender.
+{% endcomment %}
+{% if tx.receiver_id == account.id %}
+    {% with incoming=True %}
+    <div class="list-group-item d-flex align-items-center px-0">
+        <span class="zb-tx-icon zb-tx-in"><i class="bi bi-arrow-down-left"></i></span>
+        <div class="ms-3 flex-grow-1">
+            <div class="fw-semibold">
+                {% if tx.transaction_type == 'transfer' %}
+                    Transfer from {{ tx.sender.account_number|default:"—" }}
+                {% else %}
+                    {{ tx.get_transaction_type_display }}
+                {% endif %}
+            </div>
+            <small class="text-muted">{{ tx.created_at|date:"M d, Y · H:i" }}</small>
+        </div>
+        <div class="text-end">
+            <div class="fw-bold text-success">+${{ tx.amount|floatformat:2 }}</div>
+            <span class="badge zb-badge-{{ tx.status }}">{{ tx.get_status_display }}</span>
+        </div>
+    </div>
+    {% endwith %}
+{% else %}
+    <div class="list-group-item d-flex align-items-center px-0">
+        <span class="zb-tx-icon zb-tx-out"><i class="bi bi-arrow-up-right"></i></span>
+        <div class="ms-3 flex-grow-1">
+            <div class="fw-semibold">
+                {% if tx.transaction_type == 'transfer' %}
+                    Transfer to {{ tx.receiver.account_number|default:"—" }}
+                {% else %}
+                    {{ tx.get_transaction_type_display }}
+                {% endif %}
+            </div>
+            <small class="text-muted">{{ tx.created_at|date:"M d, Y · H:i" }}</small>
+        </div>
+        <div class="text-end">
+            <div class="fw-bold text-danger">-${{ tx.amount|floatformat:2 }}</div>
+            <span class="badge zb-badge-{{ tx.status }}">{{ tx.get_status_display }}</span>
+        </div>
+    </div>
+{% endif %}

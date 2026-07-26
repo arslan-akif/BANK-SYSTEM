@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Backup codes &middot; Zaiham Bank{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card zb-card shadow-sm">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <div class="zb-auth-icon mb-2"><i class="bi bi-life-preserver"></i></div>
+                    <h1 class="h4 mb-1">Your backup recovery codes</h1>
+                    <p class="text-muted mb-0">
+                        {% if just_enabled %}Two-factor authentication is now enabled.{% endif %}
+                        Save these somewhere safe.
+                    </p>
+                </div>
+
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle me-1"></i>
+                    Each code works <strong>once</strong>. Use one to sign in if you lose access to your
+                    authenticator app. <strong>They won't be shown again</strong> — store them now.
+                </div>
+
+                <div class="zb-codes" id="codes">
+                    {% for code in codes %}
+                        <span class="zb-code">{{ code }}</span>
+                    {% endfor %}
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mt-4 align-items-center">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="copyCodes()">
+                        <i class="bi bi-clipboard me-1"></i>Copy
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="downloadCodes()">
+                        <i class="bi bi-download me-1"></i>.txt
+                    </button>
+                    <form method="post" action="{% url 'recovery_codes_pdf' %}" class="d-inline">
+                        {% csrf_token %}
+                        {% for code in codes %}<input type="hidden" name="codes" value="{{ code }}">{% endfor %}
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-file-earmark-pdf me-1"></i>PDF
+                        </button>
+                    </form>
+                    <a href="{% url 'security_settings' %}" class="btn btn-primary btn-sm ms-auto">
+                        I've saved my codes
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Codes are rendered into the page; gather their text for copy/download.
+    function codeText() {
+        return Array.from(document.querySelectorAll('#codes .zb-code'))
+            .map(function (el) { return el.textContent.trim(); })
+            .join('\n');
+    }
+    function copyCodes() {
+        navigator.clipboard.writeText(codeText());
+    }
+    function downloadCodes() {
+        var blob = new Blob([
+            'Zaiham Bank — backup recovery codes\n\n' + codeText() + '\n'
+        ], { type: 'text/plain' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'zaiham-recovery-codes.txt';
+        a.click();
+        URL.revokeObjectURL(a.href);
+    }
+</script>
+{% endblock %}

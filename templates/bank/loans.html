@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Loans &middot; Zaiham Bank{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Loans</h1>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card zb-card shadow-sm">
+            <div class="card-body p-0">
+                {% if loans %}
+                <div class="table-responsive">
+                    <table class="table zb-table align-middle mb-0">
+                        <thead>
+                            <tr><th>Amount</th><th>Term</th><th class="text-end">Outstanding</th><th>Status</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                            {% for loan in loans %}
+                            <tr>
+                                <td class="fw-semibold">${{ loan.principal|floatformat:2 }}</td>
+                                <td>{{ loan.term_months }} mo</td>
+                                <td class="text-end">
+                                    {% if loan.status == 'active' %}${{ loan.outstanding|floatformat:2 }}
+                                    {% elif loan.status == 'paid' %}<span class="text-success">Cleared</span>
+                                    {% else %}—{% endif %}
+                                </td>
+                                <td><span class="badge zb-loan-{{ loan.status }}">{{ loan.get_status_display }}</span></td>
+                                <td class="text-end"><a href="{% url 'loan_detail' loan.id %}" class="small">View</a></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                    <p class="text-muted text-center py-5 mb-0">You have no loans yet. Apply for one on the right.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card zb-card shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-1">Apply for a loan</h2>
+                <p class="text-muted small mb-3">Indicative rate: {{ default_rate|floatformat:2 }}% / year (simple interest). Final rate is set on approval.</p>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary w-100">Submit application</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

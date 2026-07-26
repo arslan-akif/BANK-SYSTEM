@@ -1,0 +1,11 @@
+{% extends "emails/base_email.html" %}
+{% block body %}
+<h2 style="margin-top:0; color:#0f766e;">Two-factor authentication {% if enabled %}enabled{% else %}disabled{% endif %}</h2>
+<p>Hi {{ user.first_name|default:user.username }},</p>
+{% if enabled %}
+<p>Two-factor authentication has been <strong>enabled</strong> on your account. You'll now be asked for a code from your authenticator app each time you sign in.</p>
+{% else %}
+<p>Two-factor authentication has been <strong>disabled</strong> on your account. Your account is now protected by your password only.</p>
+{% endif %}
+<p style="color:#64748b; font-size:13px;">If you did not make this change, contact support immediately.</p>
+{% endblock %}

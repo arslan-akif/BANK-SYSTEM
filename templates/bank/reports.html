@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Reports &middot; Zaiham Bank{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Financial report</h1>
+    <div class="d-flex gap-2 align-items-center">
+        <div class="btn-group btn-group-sm" role="group">
+            <a href="?period=all" class="btn {% if period == 'all' %}btn-primary{% else %}btn-outline-primary{% endif %}">All</a>
+            {% for key, meta in periods.items %}
+                <a href="?period={{ key }}" class="btn {% if period == key %}btn-primary{% else %}btn-outline-primary{% endif %}">{{ key }}</a>
+            {% endfor %}
+        </div>
+        <a href="{% url 'reports_csv' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-download me-1"></i>CSV
+        </a>
+        <a href="{% url 'statement_pdf' %}?period={{ period }}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-file-earmark-pdf me-1"></i>Statement PDF
+        </a>
+    </div>
+</div>
+
+<p class="text-muted">Showing <strong>{{ period_label }}</strong> · {{ summary.count }} transaction{{ summary.count|pluralize }}</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card zb-card shadow-sm h-100"><div class="card-body">
+            <div class="text-muted small text-uppercase">Money in</div>
+            <div class="h4 mb-0 text-success">${{ summary.money_in|floatformat:2 }}</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card zb-card shadow-sm h-100"><div class="card-body">
+            <div class="text-muted small text-uppercase">Money out</div>
+            <div class="h4 mb-0 text-danger">${{ summary.money_out|floatformat:2 }}</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card zb-card shadow-sm h-100"><div class="card-body">
+            <div class="text-muted small text-uppercase">Net flow</div>
+            <div class="h4 mb-0 {% if summary.net < 0 %}text-danger{% else %}text-success{% endif %}">${{ summary.net|floatformat:2 }}</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card zb-card shadow-sm h-100"><div class="card-body">
+            <div class="text-muted small text-uppercase">Balance</div>
+            <div class="h4 mb-0">${{ account.balance|floatformat:2 }}</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="card zb-card shadow-sm">
+    <div class="card-body p-4">
+        <h2 class="h6 text-uppercase text-muted mb-4">Breakdown by type</h2>
+        {% for bar in summary.bars %}
+        <div class="mb-3">
+            <div class="d-flex justify-content-between mb-1">
+                <span class="small fw-semibold">{{ bar.label }}</span>
+                <span class="small">${{ bar.amount|floatformat:2 }}</span>
+            </div>
+            <div class="zb-bar-track">
+                <div class="zb-bar-fill" style="width: {{ bar.pct }}%; background: {{ bar.color }};"></div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

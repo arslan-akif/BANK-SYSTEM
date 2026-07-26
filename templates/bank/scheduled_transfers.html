@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Scheduled transfers &middot; Zaiham Bank{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Scheduled transfers</h1>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card zb-card shadow-sm">
+            <div class="card-body p-0">
+                {% if schedules %}
+                <div class="table-responsive">
+                    <table class="table zb-table align-middle mb-0">
+                        <thead>
+                            <tr><th>To</th><th class="text-end">Amount</th><th>Frequency</th><th>Next run</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                            {% for s in schedules %}
+                            <tr class="{% if not s.active %}text-muted{% endif %}">
+                                <td><code>{{ s.receiver_account_number }}</code></td>
+                                <td class="text-end fw-semibold">${{ s.amount|floatformat:2 }}</td>
+                                <td>{{ s.get_frequency_display }}</td>
+                                <td>{% if s.active %}{{ s.next_run|date:"M d, Y" }}{% else %}<span class="badge bg-secondary">Cancelled</span>{% endif %}</td>
+                                <td class="text-end">
+                                    {% if s.active %}
+                                    <form method="post" action="{% url 'scheduled_transfer_cancel' s.id %}">
+                                        {% csrf_token %}
+                                        <button class="btn btn-sm btn-outline-danger"
+                                                onclick="return confirm('Cancel this scheduled transfer?');">Cancel</button>
+                                    </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                    <p class="text-muted text-center py-5 mb-0">No scheduled transfers yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card zb-card shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Schedule a transfer</h2>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary w-100">Create schedule</button>
+                </form>
+                <p class="text-muted small mt-3 mb-0">Recurring transfers run automatically on their next date.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

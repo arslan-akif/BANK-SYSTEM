@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Pay bills &middot; Zaiham Bank{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Pay bills</h1>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card zb-card shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-1">New payment</h2>
+                {% if account %}<p class="text-muted small mb-3">Balance: ${{ account.balance|floatformat:2 }}</p>{% endif %}
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {% if field.name == 'amount' %}
+                                <div class="input-group"><span class="input-group-text">$</span>{{ field }}</div>
+                            {% else %}{{ field }}{% endif %}
+                            {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary w-100">Pay bill</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card zb-card shadow-sm">
+            <div class="card-body p-0">
+                <div class="p-4 pb-0"><h2 class="h6 text-uppercase text-muted mb-0">Payment history</h2></div>
+                {% if payments %}
+                <div class="table-responsive">
+                    <table class="table zb-table align-middle mb-0">
+                        <thead>
+                            <tr><th>Biller</th><th>Reference</th><th class="text-end">Amount</th><th>Date</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for p in payments %}
+                            <tr>
+                                <td class="fw-semibold">{{ p.get_biller_display }}</td>
+                                <td class="text-muted">{{ p.customer_reference }}</td>
+                                <td class="text-end">${{ p.amount|floatformat:2 }}</td>
+                                <td class="text-muted">{{ p.created_at|date:"M d, Y" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                    <p class="text-muted text-center py-5 mb-0">No bill payments yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

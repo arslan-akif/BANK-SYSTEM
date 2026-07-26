@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Security &middot; Zaiham Bank{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Security</h1>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card zb-card shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div>
+                        <h2 class="h5 mb-1">Two-factor authentication</h2>
+                        <p class="text-muted mb-0">Protect your account with a code from an authenticator app.</p>
+                    </div>
+                    {% if two_factor_enabled %}
+                        <span class="badge zb-status-active fs-6">Enabled</span>
+                    {% else %}
+                        <span class="badge bg-secondary fs-6">Disabled</span>
+                    {% endif %}
+                </div>
+
+                <hr>
+
+                {% if two_factor_enabled %}
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <i class="bi bi-shield-check text-success fs-1"></i>
+                        <div>
+                            <p class="mb-2">Two-factor authentication is active. You'll be asked for a code each time you sign in.</p>
+                            <form action="{% url 'two_factor_disable' %}" method="post">
+                                {% csrf_token %}
+                                <button class="btn btn-outline-danger btn-sm"
+                                        onclick="return confirm('Disable two-factor authentication? This also deletes your backup codes.');">
+                                    Disable 2FA
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <h3 class="h6 mb-1">Backup recovery codes</h3>
+                    <p class="text-muted mb-2">Use these to sign in if you lose your authenticator device.</p>
+                    {% if low_recovery %}
+                        <div class="alert alert-warning py-2">
+                            <i class="bi bi-exclamation-triangle me-1"></i>
+                            Only <strong>{{ recovery_count }}</strong> backup code{{ recovery_count|pluralize }} left. Consider generating a new set.
+                        </div>
+                    {% else %}
+                        <p class="mb-3"><span class="badge bg-secondary">{{ recovery_count }} unused code{{ recovery_count|pluralize }}</span></p>
+                    {% endif %}
+                    <form action="{% url 'two_factor_recovery_regenerate' %}" method="post">
+                        {% csrf_token %}
+                        <button class="btn btn-outline-primary btn-sm"
+                                onclick="return confirm('Generate a new set of backup codes? Your existing codes will stop working.');">
+                            <i class="bi bi-arrow-repeat me-1"></i>Generate new codes
+                        </button>
+                    </form>
+                {% else %}
+                    <ol class="mb-4">
+                        <li class="mb-2">Install an authenticator app (Google Authenticator, Authy, 1Password, …).</li>
+                        <li class="mb-2">Scan the QR code below, or enter the setup key manually.</li>
+                        <li>Enter the 6-digit code the app shows to confirm.</li>
+                    </ol>
+
+                    <div class="row g-4 align-items-center">
+                        <div class="col-md-5 text-center">
+                            <div class="zb-qr d-inline-block p-2 bg-white border rounded">
+                                {{ qr_svg }}
+                            </div>
+                        </div>
+                        <div class="col-md-7">
+                            <label class="form-label small text-muted">Setup key (manual entry)</label>
+                            <div class="input-group mb-3">
+                                <input type="text" class="form-control font-monospace" value="{{ secret }}" readonly>
+                            </div>
+
+                            <form action="{% url 'two_factor_enable' %}" method="post">
+                                {% csrf_token %}
+                                <label class="form-label" for="id_code">Verification code</label>
+                                <div class="input-group">
+                                    <input type="text" name="code" id="id_code" class="form-control"
+                                           inputmode="numeric" maxlength="6" pattern="[0-9]*"
+                                           placeholder="000000" required>
+                                    <button class="btn btn-primary" type="submit">Enable</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
